@@ -1,311 +1,268 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-
-const LAMBDA_URL = 'https://5nwmzsi0hb.execute-api.us-east-1.amazonaws.com/Prod/generate';
+import { useEffect, useState, useRef } from 'react';
+import Link from 'next/link';
 
 export default function Home() {
-  const [isRecording, setIsRecording] = useState(false);
-  const [transcript, setTranscript] = useState('');
-  const [status, setStatus] = useState('idle'); // idle | recording | done | generating | success | error
-  const [hindiPost, setHindiPost] = useState('');
-  const [englishPost, setEnglishPost] = useState('');
-  const [copied, setCopied] = useState(false);
-  const [particles, setParticles] = useState([]);
-  const recognitionRef = useRef(null);
+  const [isListening, setIsListening] = useState(false);
+  const [micCaption, setMicCaption] = useState('tap the mic — try how it feels');
+  const [waveHeights, setWaveHeights] = useState(Array(22).fill(6));
+  const timerRef = useRef(null);
 
-  // Generate floating particles on mount
   useEffect(() => {
-    const p = Array.from({ length: 20 }, (_, i) => ({
-      id: i,
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: Math.random() * 4 + 2,
-      duration: Math.random() * 10 + 8,
-      delay: Math.random() * 5,
-    }));
-    setParticles(p);
-  }, []);
-
-  // Setup speech recognition
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (SpeechRecognition) {
-        const rec = new SpeechRecognition();
-        rec.lang = 'hi-IN';
-        rec.continuous = false;
-        rec.interimResults = false;
-        rec.onstart = () => { setIsRecording(true); setStatus('recording'); };
-        rec.onresult = (e) => { setTranscript(e.results[0][0].transcript); setStatus('done'); };
-        rec.onerror = () => setStatus('error');
-        rec.onend = () => setIsRecording(false);
-        recognitionRef.current = rec;
+    // String lights
+    const lightsContainer = document.getElementById('lights');
+    if (lightsContainer && lightsContainer.children.length === 0) {
+      for (let i = 0; i < 26; i++) {
+        const dot = document.createElement('i');
+        dot.style.left = Math.random() * 100 + '%';
+        dot.style.top = Math.random() * 90 + '%';
+        dot.style.animationDelay = (Math.random() * 3) + 's';
+        lightsContainer.appendChild(dot);
       }
     }
   }, []);
 
-  const handleMic = () => {
-    if (!recognitionRef.current) return alert('Use Chrome or Edge for voice input!');
-    if (isRecording) {
-      recognitionRef.current.stop();
+  const handleMicClick = () => {
+    if (isListening) {
+      // Stop listening
+      clearInterval(timerRef.current);
+      setIsListening(false);
+      setWaveHeights(Array(22).fill(6));
+      setMicCaption('tap the mic — try how it feels');
     } else {
-      setTranscript('');
-      setHindiPost('');
-      setEnglishPost('');
-      recognitionRef.current.start();
+      // Start listening
+      setIsListening(true);
+      setMicCaption('🔴 listening — say "पनीर टिक्का, 200 रुपीस"');
+      
+      timerRef.current = setInterval(() => {
+        setWaveHeights(Array.from({ length: 22 }, () => 6 + Math.random() * 46));
+      }, 110);
+
+      // Simulate completion
+      setTimeout(() => {
+        setIsListening((prev) => {
+          if (prev) {
+            clearInterval(timerRef.current);
+            setWaveHeights(Array(22).fill(6));
+            setMicCaption('✅ got it — post generated in the app');
+            setTimeout(() => setMicCaption('tap the mic — try how it feels'), 2600);
+            return false;
+          }
+          return prev;
+        });
+      }, 3200);
     }
-  };
-
-  const handleGenerate = async () => {
-    if (!transcript.trim()) return alert('Please record or type something first!');
-    setStatus('generating');
-    try {
-      const res = await fetch(LAMBDA_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: transcript }),
-      });
-      const data = await res.json();
-      setHindiPost(data.hindi);
-      setEnglishPost(data.english);
-      setStatus('success');
-    } catch {
-      setStatus('error');
-      alert('Error connecting to backend.');
-    }
-  };
-
-  const handleCopy = (text) => {
-    navigator.clipboard.writeText(text).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  };
-
-  const statusConfig = {
-    idle: { text: 'बोलिए — Tap to speak', color: 'text-orange-400' },
-    recording: { text: '🔴 Recording... बोलिए!', color: 'text-red-400' },
-    done: { text: '✅ Recording complete!', color: 'text-green-400' },
-    generating: { text: '✨ Nova is generating...', color: 'text-orange-400' },
-    success: { text: '🎉 Posts ready!', color: 'text-green-400' },
-    error: { text: '❌ Something went wrong', color: 'text-red-400' },
   };
 
   return (
-    <main className="min-h-screen bg-[#0a0a0a] text-white overflow-x-hidden font-sans relative">
+    <>
+      <nav>
+        <div className="wrap">
+          <div className="logo"><span className="mark">🎙️</span>BizBoost AI</div>
+          <div className="navlinks">
+            <a href="#how">How it works</a>
+            <a href="#features">Features</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#lang">Languages</a>
+          </div>
+          <Link href="/dashboard" className="nav-cta">Try it free</Link>
+        </div>
+      </nav>
 
-      {/* Ambient background glow */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-[-20%] left-[20%] w-[600px] h-[600px] rounded-full bg-orange-500/5 blur-[120px]" />
-        <div className="absolute bottom-[-10%] right-[10%] w-[400px] h-[400px] rounded-full bg-green-500/5 blur-[100px]" />
-        {particles.map(p => (
-          <motion.div
-            key={p.id}
-            className="absolute rounded-full bg-orange-400/20"
-            style={{ left: `${p.x}%`, top: `${p.y}%`, width: p.size, height: p.size }}
-            animate={{ y: [0, -30, 0], opacity: [0.2, 0.6, 0.2] }}
-            transition={{ duration: p.duration, delay: p.delay, repeat: Infinity, ease: 'easeInOut' }}
-          />
-        ))}
-      </div>
-
-      <div className="relative z-10 max-w-2xl mx-auto px-4 py-12">
-
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: 'easeOut' }}
-          className="text-center mb-16"
-        >
-          <motion.div
-            className="inline-block text-6xl mb-4"
-            animate={{ rotate: [0, 10, -10, 0] }}
-            transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-          >
-            🚀
-          </motion.div>
-          <h1 className="text-5xl md:text-7xl font-black tracking-tight mb-3"
-            style={{ background: 'linear-gradient(135deg, #ff8c00, #ff4500)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-            BizBoost AI
-          </h1>
-          <p className="text-green-400 text-xl font-medium tracking-wide">
-            Bol ke becho — <span className="font-bold">बोल के बेचो</span>
-          </p>
-          <p className="text-zinc-500 text-sm mt-2 tracking-widest uppercase">
-            Voice → AI → WhatsApp Catalog
-          </p>
-        </motion.div>
-
-        {/* Mic Section */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.3, duration: 0.6 }}
-          className="flex flex-col items-center mb-10"
-        >
-          {/* Mic Button */}
-          <div className="relative mb-6">
-            {/* Pulse rings when recording */}
-            {isRecording && (
-              <>
-                <motion.div
-                  className="absolute inset-0 rounded-full border-2 border-red-400/50"
-                  animate={{ scale: [1, 1.8], opacity: [0.6, 0] }}
-                  transition={{ duration: 1.5, repeat: Infinity }}
-                />
-                <motion.div
-                  className="absolute inset-0 rounded-full border-2 border-red-400/30"
-                  animate={{ scale: [1, 2.4], opacity: [0.4, 0] }}
-                  transition={{ duration: 1.5, repeat: Infinity, delay: 0.4 }}
-                />
-              </>
-            )}
-            <motion.button
-              onClick={handleMic}
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.94 }}
-              className={`w-32 h-32 rounded-full flex items-center justify-center text-5xl shadow-2xl transition-all duration-300 ${
-                isRecording
-                  ? 'bg-gradient-to-br from-red-500 to-red-700 shadow-red-500/40'
-                  : 'bg-gradient-to-br from-orange-400 to-orange-600 shadow-orange-500/40'
-              }`}
-            >
-              {isRecording ? '⏹️' : '🎤'}
-            </motion.button>
+      <section className="hero">
+        <div className="stringlights" id="lights"></div>
+        <div className="wrap">
+          <div className="eyebrow">Voice-first · Built for India's 60M sellers</div>
+          <h1>बोल के बेचो</h1>
+          <h2>Speak it. Sell it.</h2>
+          <p className="sub">Say your product out loud in Hindi. Get a ready-to-post, bilingual WhatsApp catalog card in seconds — no typing, no English, no designer.</p>
+          <div className="cta-row">
+            <Link href="/dashboard" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center' }}>Start speaking — it's free</Link>
+            <a href="#demo" className="btn btn-ghost">See a 20-second demo</a>
           </div>
 
-          {/* Status */}
-          <AnimatePresence mode="wait">
-            <motion.p
-              key={status}
-              initial={{ opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -5 }}
-              className={`text-base font-medium ${statusConfig[status]?.color}`}
-            >
-              {statusConfig[status]?.text}
-            </motion.p>
-          </AnimatePresence>
-        </motion.div>
-
-        {/* Transcript */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-          className="mb-6"
-        >
-          <label className="block text-orange-400 font-semibold mb-2 text-sm uppercase tracking-widest">
-            Voice Input (Hindi)
-          </label>
-          <textarea
-            value={transcript}
-            onChange={(e) => setTranscript(e.target.value)}
-            placeholder="आपकी आवाज़ यहाँ दिखेगी... या यहाँ टाइप करें"
-            className="w-full min-h-[100px] p-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder-zinc-600 focus:outline-none focus:border-orange-400/50 resize-none text-base leading-relaxed transition-all"
-          />
-        </motion.div>
-
-        {/* Generate Button */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="mb-10"
-        >
-          <motion.button
-            onClick={handleGenerate}
-            disabled={status === 'generating'}
-            whileHover={{ scale: 1.02, y: -2 }}
-            whileTap={{ scale: 0.98 }}
-            className="w-full py-5 rounded-xl font-bold text-lg uppercase tracking-widest text-black bg-gradient-to-r from-green-400 to-emerald-500 shadow-lg shadow-green-500/20 disabled:opacity-60 disabled:cursor-not-allowed transition-all"
-          >
-            {status === 'generating' ? (
-              <motion.span
-                animate={{ opacity: [1, 0.5, 1] }}
-                transition={{ duration: 1, repeat: Infinity }}
+          <div className="mic-demo" id="demo">
+            <div className="mic-ring">
+              <button 
+                className={`mic-btn ${isListening ? 'active' : ''}`} 
+                onClick={handleMicClick}
               >
-                ✨ Nova is thinking...
-              </motion.span>
-            ) : '✨ Generate Catalog Post'}
-          </motion.button>
-        </motion.div>
+                🎤
+              </button>
+            </div>
+            <div className="wave">
+              {waveHeights.map((height, idx) => (
+                <i key={idx} style={{ height: `${height}px` }}></i>
+              ))}
+            </div>
+            <div className="mic-caption">{micCaption}</div>
+          </div>
+        </div>
+      </section>
 
-        {/* Results */}
-        <AnimatePresence>
-          {(hindiPost || englishPost) && (
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 30 }}
-              transition={{ duration: 0.5, ease: 'easeOut' }}
-            >
-              {/* Hindi Post */}
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.1 }}
-                className="mb-4 p-5 rounded-xl bg-white/5 border border-white/10 border-l-4 border-l-green-400"
-              >
-                <div className="flex justify-between items-center mb-3">
-                  <h3 className="text-orange-400 font-bold text-sm uppercase tracking-widest">📱 Hindi Post</h3>
-                  <button
-                    onClick={() => handleCopy(hindiPost)}
-                    className="text-xs text-zinc-400 hover:text-white transition-colors px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10"
-                  >
-                    Copy
-                  </button>
-                </div>
-                <p className="text-zinc-200 leading-relaxed whitespace-pre-wrap">{hindiPost}</p>
-              </motion.div>
-
-              {/* English Post */}
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.2 }}
-                className="mb-6 p-5 rounded-xl bg-white/5 border border-white/10 border-l-4 border-l-orange-400"
-              >
-                <div className="flex justify-between items-center mb-3">
-                  <h3 className="text-orange-400 font-bold text-sm uppercase tracking-widest">🌐 English Post</h3>
-                  <button
-                    onClick={() => handleCopy(englishPost)}
-                    className="text-xs text-zinc-400 hover:text-white transition-colors px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10"
-                  >
-                    Copy
-                  </button>
-                </div>
-                <p className="text-zinc-200 leading-relaxed whitespace-pre-wrap">{englishPost}</p>
-              </motion.div>
-
-              {/* Copy Both Button */}
-              <motion.button
-                onClick={() => handleCopy(`${hindiPost}\n\n---\n\n${englishPost}`)}
-                whileHover={{ scale: 1.02, y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                className="w-full py-4 rounded-xl font-bold uppercase tracking-widest text-white bg-gradient-to-r from-orange-500 to-orange-600 shadow-lg shadow-orange-500/20"
-              >
-                {copied ? '✅ Copied!' : '📋 Copy Both to WhatsApp'}
-              </motion.button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Footer */}
-        <motion.footer
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1 }}
-          className="text-center mt-16 text-zinc-600 text-sm"
-        >
-          Made with ❤️ for India's 60M small businesses
-          <br />
-          <span className="text-zinc-700">Powered by AWS Bedrock Nova • Lambda • DynamoDB</span>
-        </motion.footer>
+      <div className="stats">
+        <div className="wrap">
+          <div className="stat"><b>60M+</b><span>small sellers in India</span></div>
+          <div className="stat"><b>&lt;15s</b><span>voice to catalog post</span></div>
+          <div className="stat"><b>5</b><span>Indian languages on the roadmap</span></div>
+          <div className="stat"><b>100%</b><span>serverless, AWS-native</span></div>
+        </div>
       </div>
-    </main>
+
+      <section className="section" id="how">
+        <div className="wrap">
+          <div className="section-head">
+            <div className="eyebrow">How it works</div>
+            <h3>Three steps. Zero typing.</h3>
+            <p>Built for someone standing behind a counter, not sitting at a laptop.</p>
+          </div>
+          <div className="signboards">
+            <div className="signboard">
+              <div className="num">01 / SPEAK</div>
+              <h4>Say what you're selling</h4>
+              <p>Hold the mic and describe your product like you would to a customer — price, quality, whatever matters.</p>
+            </div>
+            <div className="signboard">
+              <div className="num">02 / AI WRITES</div>
+              <h4>Nova writes the post</h4>
+              <p>Amazon Nova turns your words into a clean, bilingual catalog post with emojis and formatting done right.</p>
+            </div>
+            <div className="signboard">
+              <div className="num">03 / SHARE</div>
+              <h4>Send it on WhatsApp</h4>
+              <p>Copy in one tap, or let BizBoost post straight to your WhatsApp Business catalog and status.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="lang" style={{ paddingTop: 0 }}>
+        <div className="wrap">
+          <div className="section-head" style={{ marginBottom: '32px' }}>
+            <div className="eyebrow">Speak your language</div>
+            <h3 style={{ fontSize: '28px' }}>More languages, every quarter</h3>
+          </div>
+          <div className="langs">
+            <span className="chip live">हिंदी — live</span>
+            <span className="chip">தமிழ் — coming soon</span>
+            <span className="chip">తెలుగు — coming soon</span>
+            <span className="chip">বাংলা — coming soon</span>
+            <span className="chip">मराठी — coming soon</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="features section" id="features">
+        <div className="wrap">
+          <div className="section-head">
+            <div className="eyebrow">What you get</div>
+            <h3>Everything except the typing</h3>
+          </div>
+          <div className="grid">
+            <div className="feature"><div className="ico">🎤</div><h5>Speak, don't type</h5><p>Full Hindi voice input — no keyboard, no English required.</p></div>
+            <div className="feature"><div className="ico">🌐</div><h5>Bilingual by default</h5><p>Every post ships in Hindi and English, ready for any customer.</p></div>
+            <div className="feature"><div className="ico">💬</div><h5>WhatsApp-ready formatting</h5><p>Emojis, line breaks and structure tuned for how people actually read on WhatsApp.</p></div>
+            <div className="feature"><div className="ico">💾</div><h5>Your posts, saved</h5><p>Every catalog post is stored so you can reuse, edit, or resend it later.</p></div>
+            <div className="feature"><div className="ico">📊</div><h5>See what's working</h5><p>Track which posts get copied and sent the most (Pro).</p></div>
+            <div className="feature"><div className="ico">🎉</div><h5>Festival-ready content</h5><p>Auto-suggested posts timed for Diwali, Eid, Holi and other big selling days.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section preview">
+        <div className="wrap">
+          <div className="preview-copy">
+            <div className="eyebrow">From voice note to storefront</div>
+            <h3 style={{ fontFamily: 'var(--font-baloo)', fontSize: '32px', marginTop: '14px' }}>Looks like it was made by a designer. Took fifteen seconds.</h3>
+            <p>BizBoost formats every post the way a professional social media manager would — clear price, appealing description, the right emojis, and a call to action — automatically, every time.</p>
+          </div>
+          <div className="phone">
+            <div className="bubble">🧵 <b>बनारसी सिल्क साड़ी</b><br/>शुद्ध बनारसी सिल्क, हाथ से बुनी हुई ✨<br/>कीमत: ₹2,499 केवल<br/>आज ही ऑर्डर करें! 📞 9876543210</div>
+            <div className="bubble en">🧵 <b>Banarasi Silk Saree</b><br/>Pure handwoven Banarasi silk ✨<br/>Price: ₹2,499 only<br/>Order today! 📞 9876543210</div>
+            <div className="meta">generated in 12s · saved to catalog</div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="pricing">
+        <div className="wrap">
+          <div className="section-head">
+            <div className="eyebrow">Pricing</div>
+            <h3>Priced like a chai, not a subscription trap</h3>
+          </div>
+          <div className="price-grid">
+            <div className="plan">
+              <h6>FREE</h6>
+              <div className="price">₹0</div>
+              <ul>
+                <li>5 catalog posts / month</li>
+                <li>Hindi voice input</li>
+                <li>Copy to WhatsApp</li>
+              </ul>
+              <button className="btn btn-ghost">Get started</button>
+            </div>
+            <div className="plan featured">
+              <h6>PRO</h6>
+              <div className="price">₹249 <span>/ month</span></div>
+              <ul>
+                <li>Unlimited catalog posts</li>
+                <li>All supported languages</li>
+                <li>Direct send to WhatsApp</li>
+                <li>Post history & reuse</li>
+              </ul>
+              <button className="btn btn-primary">Go Pro</button>
+            </div>
+            <div className="plan">
+              <h6>PREMIUM</h6>
+              <div className="price">₹599 <span>/ month</span></div>
+              <ul>
+                <li>Everything in Pro</li>
+                <li>Festival auto-scheduler</li>
+                <li>Photo enhancer</li>
+                <li>Basic analytics</li>
+              </ul>
+              <button className="btn btn-ghost">Go Premium</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap quote-wrap">
+          <p>"मैं अंग्रेजी नहीं जानती, लेकिन अब मेरी दुकान की पोस्ट किसी बड़े ब्रांड जैसी दिखती है।"</p>
+          <div className="attrib">— illustrative example, saree shop owner, Lucknow</div>
+          <div className="note">Placeholder quote for design purposes — replace with a real customer testimonial before launch.</div>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="wrap">
+          <div className="cta-banner">
+            <h3>Your shop deserves a post this good.</h3>
+            <p>No credit card. No English. Just speak.</p>
+            <Link href="/dashboard" className="btn btn-primary" style={{ display: 'inline-block' }}>Start speaking — it's free</Link>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <div className="wrap">
+          <div>
+            <div className="logo"><span className="mark">🎙️</span>BizBoost AI</div>
+            <p style={{ color: '#6f6a89', fontSize: '13px', marginTop: '14px', maxWidth: '220px' }}>Made for India's 60 million small business owners.</p>
+          </div>
+          <div className="cols">
+            <div><h6>Product</h6><a href="#how">How it works</a><a href="#features">Features</a><a href="#pricing">Pricing</a></div>
+            <div><h6>Company</h6><Link href="/about">About</Link><Link href="/contact">Contact</Link><Link href="/careers">Careers</Link></div>
+            <div><h6>Legal</h6><Link href="/legal/terms">Terms of Service</Link><Link href="/legal/privacy">Privacy Policy</Link><Link href="/legal/data">Data Policy</Link></div>
+          </div>
+        </div>
+        <div className="bottom-line">
+          <span>© 2026 BizBoost AI · Context Coders</span>
+          <span>बोल के बेचो — Speak it. Sell it.</span>
+        </div>
+      </footer>
+    </>
   );
 }

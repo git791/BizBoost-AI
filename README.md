@@ -24,41 +24,39 @@ India has 60 million+ small business owners. Most of them:
 
 ---
 
-## ✨ Features
+## ✨ Features (Version 1: Speak, Check, Post)
 
-- 🎤 **Voice Input** — Speak in Hindi, browser transcribes it instantly
-- 🤖 **AI Content Generation** — Amazon Nova Lite generates bilingual posts
-- 📱 **WhatsApp Ready** — Hindi + English post with emojis, formatted perfectly
-- 📋 **One-click Copy** — Copy to WhatsApp in one tap
-- 💾 **Auto Save** — Every post saved to DynamoDB automatically
-- 📱 **Mobile Friendly** — Works on any smartphone browser
+- 🎤 **Voice Input** — Speak in Hindi with one large mic button
+- 📸 **Photo + Ad Image** — Snap a product photo; browser `<canvas>` renders a 1080×1080 ad JPEG
+- 🤖 **AI Content Generation** — Amazon Nova Lite generates structured product name, price, and bilingual (Hindi + English) captions without inventing prices or claims
+- ✅ **Seller Approval** — Review and edit name, price, and captions before sharing
+- 📱 **WhatsApp Share Sheet** — Share the ad image + caption directly via the phone's share sheet (`navigator.share`, with `wa.me` fallback)
+- 📷 **Instagram Publishing** — Upload approved JPEG to S3 and publish via Instagram Graph API
+- 🔐 **Google Sign-In** — Amazon Cognito auth so each seller sees only their own post history
 
 ---
 
 ## 🛠️ Tech Stack — 100% AWS Native
 
 ```
-Voice Input (Browser Speech API)
+Voice + Photo (Next.js / Browser Canvas)
          ↓
-   Flask API (app.py)
+API Gateway + Cognito (Google Sign-In)
          ↓
-Amazon Bedrock — Nova Lite  ← AI content generation
+Lambda API (app.py) → Amazon Bedrock (Nova Lite) → Amazon DynamoDB
          ↓
-   Amazon DynamoDB          ← stores every post
-         ↓
-AWS Lambda + API Gateway    ← serverless backend
-         ↓
-    AWS Amplify             ← frontend hosting
+Approved Ad JPEG → S3 → Instagram Graph API
+                 → Phone Share Sheet (WhatsApp)
 ```
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | HTML, CSS, JavaScript |
-| Backend | Python, Flask |
-| AI Model | Amazon Bedrock (Nova Lite) |
+| Frontend | Next.js (React), HTML5 Canvas |
+| Backend | Python 3.12 (AWS Lambda via SAM) |
+| AI Model | Amazon Bedrock (`amazon.nova-lite-v1:0`) |
+| Auth | Amazon Cognito (Google Sign-In) |
 | Database | Amazon DynamoDB |
-| Serverless | AWS Lambda |
-| API | AWS API Gateway |
+| Storage | Amazon S3 (ad JPEGs + audio) |
 | Hosting | AWS Amplify |
 
 ---
@@ -85,33 +83,29 @@ source venv/bin/activate     # Mac/Linux
 
 ### Step 3 — Install dependencies
 ```bash
-pip install flask flask-cors boto3
+pip install -r requirements-dev.txt
 ```
 
-### Step 4 — Set up DynamoDB table
-1. Go to AWS Console → DynamoDB
-2. Create table named `bizboost-posts`
-3. Partition key: `post_id` (String)
-4. Region: `us-east-1`
-
-### Step 5 — Run the backend
+### Step 4 — Deploy Backend (AWS SAM)
 ```bash
-python app.py
-```
-You should see:
-```
-Running on http://127.0.0.1:5000
+sam validate
+sam build --use-container
+sam deploy --guided
 ```
 
-### Step 6 — Open the frontend
-Just double-click `index.html` in your file explorer — it opens in your browser!
+### Step 5 — Run the frontend
+```bash
+cd bizboost-ui
+npm install
+npm run dev
+```
 
-### Step 7 — Test it!
-1. Click the 🎤 microphone button
-2. Speak in Hindi — e.g. *"पनीर टिक्का 200 रुपीस, बहुत टेस्टी है"*
-3. Click **Generate Catalog Post**
-4. See your bilingual WhatsApp post appear!
-5. Click **Copy to WhatsApp** and share!
+### Step 6 — Test it!
+1. Sign in with Google
+2. Tap the 🎤 microphone button and speak in Hindi — e.g. *"पनीर टिक्का 200 रुपीस, बहुत टेस्टी है"*
+3. Add a product photo
+4. Review & edit the generated name, price, and bilingual captions
+5. Share to WhatsApp via your phone's share sheet or publish to Instagram!
 
 ---
 
@@ -139,17 +133,37 @@ SAM automatically creates:
 
 ---
 
+### Example Output (from `POST /generate`)
+
+**Spoken Hindi Input:** *"पनीर टिक्का 200 रुपये प्लेट, ताज़ा और टेस्टी"*
+
+```json
+{
+  "name": "पनीर टिक्का",
+  "price": "₹200",
+  "hindi": "🔥 गरमा-गरम ताज़ा पनीर टिक्का — सिर्फ ₹200 प्रति प्लेट! अभी ऑर्डर करें।",
+  "english": "🔥 Fresh & Tasty Paneer Tikka — just ₹200 per plate! Order yours today."
+}
+```
+
+> **Note:** Instagram publishing is built into the backend and dashboard and stays optional until you connect a Meta Developer App. WhatsApp sharing works out-of-the-box via the phone's share sheet.
+
+---
+
 ## 📁 Project Structure
 
 ```
 BizBoost-AI/
-├── index.html          # Frontend UI (voice input, results display)
-├── app.py              # Flask backend (connects to Nova + DynamoDB)
-├── bizboost.py         # Core pipeline (voice → Nova → DynamoDB)
-├── nova_test.py        # Amazon Bedrock Nova connection test
-├── transcribe_test.py  # Voice recognition test
+├── backend/
+│   ├── app.py          # AWS Lambda backend (Nova Lite + DynamoDB + S3 + IG)
+│   └── requirements.txt# Lambda runtime dependencies (boto3)
+├── bizboost-ui/        # Next.js frontend (voice, photo canvas, WhatsApp share)
 ├── template.yaml       # AWS SAM deployment template
-├── requirements.txt    # Python dependencies
+├── ARCHITECTURE.md     # Version 1 architecture & API contract
+├── CLAUDE.md           # V1 project rules for AI coding tools
+├── docs/vision/        # Future exploratory specs (NOT BUILT)
+├── tests/              # Pytest suite
+├── requirements-dev.txt# Local dev & test dependencies
 └── README.md           # This file!
 ```
 
@@ -157,23 +171,20 @@ BizBoost-AI/
 
 ## 🗺️ Roadmap
 
-### Phase 1 — MVP (Built ✅)
-- Hindi voice input
-- Nova AI content generation
-- WhatsApp post output
-- DynamoDB storage
-- Live deployment on AWS
+### Version 1 — Speak, Check, Post (Active Build)
+- Hindi voice input + product photo capture
+- Nova Lite structured JSON generation (no invented prices/claims)
+- Client-side 1080×1080 `<canvas>` ad image export
+- Seller review/edit/approval before sharing
+- WhatsApp Web Share sheet (`navigator.share`)
+- Instagram Graph API publishing
+- Cognito Google Sign-In + post history
+- **Validation Gate:** 10-shop, 2-week test (continue as a startup if ≥6 shops post 3+ times unassisted)
 
-### Phase 2 — Coming Soon
-- 🌍 Tamil, Telugu, Bengali, Marathi support
-- 📸 Smart Photo Enhancer (Amazon Rekognition)
-- 📲 Direct WhatsApp + Instagram publishing
-- 🎉 Festival content auto-scheduler (Diwali, Holi, Eid)
-
-### Phase 3 — Future
-- 🤖 Customer engagement bot (24/7 query handling)
-- 📊 Analytics dashboard
-- 💳 Subscription tiers (Free / Pro / Premium)
+### Deferred Until V1 Validation Passes
+- Payment plans / subscriptions
+- Automated WhatsApp bots / scheduling / analytics dashboards
+- Native mobile apps
 
 ---
 

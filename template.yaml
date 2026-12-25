@@ -1,17 +1,43 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: BizBoost AI - Voice to Catalog (Flask + Mangum)
+Description: BizBoost AI - Version 1 (Speak, Check, Post)
+
+Parameters:
+  GoogleClientId:
+    Type: String
+    Default: ""
+    Description: Google OAuth Client ID for Cognito Google Sign-In
+  GoogleClientSecret:
+    Type: String
+    Default: ""
+    NoEcho: true
+    Description: Google OAuth Client Secret for Cognito Google Sign-In
+  CallbackUrl:
+    Type: String
+    Default: "http://localhost:3000/dashboard"
+    Description: Allowed OAuth callback URL
+  LogoutUrl:
+    Type: String
+    Default: "http://localhost:3000"
+    Description: Allowed OAuth logout URL
+
+Conditions:
+  HasGoogleOAuth: !Not [!Equals [!Ref GoogleClientId, ""]]
 
 Globals:
   Function:
     Timeout: 30
     MemorySize: 512
   Api:
+    MethodSettings:
+      - ResourcePath: "/*"
+        HttpMethod: "*"
+        ThrottlingRateLimit: 2
+        ThrottlingBurstLimit: 5
     Cors:
       AllowMethods: "'GET,POST,OPTIONS'"
       AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
       AllowOrigin: "'*'"
-    # This ensures that even if there's a 500 or 404 error, the browser sees CORS headers
     GatewayResponses:
       DEFAULT_4XX:
         ResponseParameters:
@@ -21,15 +47,131 @@ Globals:
         ResponseParameters:
           Headers:
             Access-Control-Allow-Origin: "'*'"
+    Auth:
+      DefaultAuthorizer: CognitoAuthorizer
+      Authorizers:
+        CognitoAuthorizer:
+          UserPoolArn: !GetAtt BizBoostUserPool.Arn
 
 Resources:
+  BizBoostUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: BizBoostUserPool
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+      AutoVerifiedAttributes:
+        - email
+      UsernameAttributes:
+        - email
+      Schema:
+        - Name: email
+          AttributeDataType: String
+          Mutable: true
+          Required: true
+
+  BizBoostGoogleIdP:
+    Type: AWS::Cognito::UserPoolIdentityProvider
+    Condition: HasGoogleOAuth
+    Properties:
+      UserPoolId: !Ref BizBoostUserPool
+      ProviderName: Google
+      ProviderType: Google
+      ProviderDetails:
+        client_id: !Ref GoogleClientId
+        client_secret: !Ref GoogleClientSecret
+        authorize_scopes: "profile email openid"
+      AttributeMapping:
+        email: email
+        name: name
+
+  BizBoostUserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      Domain: !Sub "bizboost-ai-${AWS::AccountId}"
+      UserPoolId: !Ref BizBoostUserPool
+
+  BizBoostUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    DependsOn: BizBoostGoogleIdP
+    Properties:
+      ClientName: BizBoostWebClient
+      UserPoolId: !Ref BizBoostUserPool
+      GenerateSecret: false
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows:
+        - code
+      AllowedOAuthScopes:
+        - email
+        - openid
+        - profile
+      CallbackURLs:
+        - !Ref CallbackUrl
+      LogoutURLs:
+        - !Ref LogoutUrl
+      SupportedIdentityProviders: !If
+        - HasGoogleOAuth
+        - - COGNITO
+          - Google
+        - - COGNITO
+      ExplicitAuthFlows:
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+
+  BizBoostPostsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: bizboost-posts-v2
+      AttributeDefinitions:
+        - AttributeName: user_id
+          AttributeType: S
+        - AttributeName: post_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: user_id
+          KeyType: HASH
+        - AttributeName: post_id
+          KeyType: RANGE
+      BillingMode: PAY_PER_REQUEST
+
+  BizBoostUsersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: bizboost-users
+      AttributeDefinitions:
+        - AttributeName: user_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: user_id
+          KeyType: HASH
+      BillingMode: PAY_PER_REQUEST
+
+  BizBoostMediaBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders:
+              - '*'
+            AllowedMethods:
+              - PUT
+              - POST
+              - GET
+            AllowedOrigins:
+              - '*'
+
   BizBoostFunction:
     Type: AWS::Serverless::Function
     Properties:
-      CodeUri: .
+      CodeUri: backend/
       Handler: app.handler
-      Runtime: python3.12
-      Role: arn:aws:iam::821421641429:role/context-coders-dev-ZappaLambdaExecutionRole
+      Runtime: python3.13
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref BizBoostPostsTable
+          USERS_TABLE: !Ref BizBoostUsersTable
+          AUDIO_BUCKET: !Ref BizBoostMediaBucket
       Policies:
         - Statement:
             - Effect: Allow
@@ -40,24 +182,84 @@ Resources:
               Action:
                 - dynamodb:PutItem
                 - dynamodb:GetItem
-              Resource: "arn:aws:dynamodb:us-east-1:821421641429:table/bizboost-posts"
+                - dynamodb:Query
+              Resource: !Sub "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/bizboost-posts-v2"
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:UpdateItem
+              Resource: !Sub "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/bizboost-users"
+            - Effect: Allow
+              Action:
+                - s3:PutObject
+                - s3:GetObject
+              Resource: !Sub "${BizBoostMediaBucket.Arn}/*"
+            - Effect: Allow
+              Action:
+                - transcribe:StartTranscriptionJob
+                - transcribe:GetTranscriptionJob
+              Resource: "*"
+            - Effect: Allow
+              Action:
+                - ssm:GetParameter
+                - ssm:GetParameters
+              Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/bizboost/*"
       Events:
         GeneratePost:
           Type: Api
           Properties:
             Path: /generate
             Method: post
-
-  # THIS IS THE MISSING LINK: Grants API Gateway permission to trigger your Lambda
-  BizBoostLambdaPermission:
-    Type: AWS::Lambda::Permission
-    Properties:
-      Action: lambda:InvokeFunction
-      FunctionName: !Ref BizBoostFunction
-      Principal: apigateway.amazonaws.com
-      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ServerlessRestApi}/*/*/*"
+        ListPosts:
+          Type: Api
+          Properties:
+            Path: /posts
+            Method: get
+        GetPresignedUrl:
+          Type: Api
+          Properties:
+            Path: /upload-url
+            Method: post
+        TranscribeStart:
+          Type: Api
+          Properties:
+            Path: /transcribe-start
+            Method: post
+        TranscribeStatus:
+          Type: Api
+          Properties:
+            Path: /transcribe-status
+            Method: post
+        InstagramCallback:
+          Type: Api
+          Properties:
+            Path: /instagram/callback
+            Method: post
+        InstagramPublish:
+          Type: Api
+          Properties:
+            Path: /instagram/publish
+            Method: post
+        InstagramStatus:
+          Type: Api
+          Properties:
+            Path: /instagram/status
+            Method: get
 
 Outputs:
   ApiUrl:
     Description: "API Gateway endpoint URL"
-    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/generate"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod"
+  UserPoolId:
+    Description: "Cognito User Pool ID"
+    Value: !Ref BizBoostUserPool
+  UserPoolClientId:
+    Description: "Cognito User Pool Client ID"
+    Value: !Ref BizBoostUserPoolClient
+  CognitoDomain:
+    Description: "Cognito Hosted UI Domain"
+    Value: !Sub "bizboost-ai-${AWS::AccountId}.auth.${AWS::Region}.amazoncognito.com"
+  MediaBucketName:
+    Description: "S3 Bucket for Audio and Ad Image Uploads"
+    Value: !Ref BizBoostMediaBucket

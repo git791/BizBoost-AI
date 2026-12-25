@@ -5,6 +5,7 @@ frontend:
       commands:
         - cd bizboost-ui
         - npm install
+        - npm test
     build:
       commands:
         - npm run build

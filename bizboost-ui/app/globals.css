@@ -1,26 +1,421 @@
-@import "tailwindcss";
-
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --raat:#15122a;       /* night bazaar background */
+  --raat-2:#1c1836;
+  --haldi:#ffa53e;      /* turmeric / marigold */
+  --haldi-2:#ff7a3d;
+  --rani:#e4327c;       /* festival pink, signature accent */
+  --patta:#4e9a55;      /* leaf green, success */
+  --kaagaz:#fbf3e7;     /* paper white */
+  --syahi:#211c33;      /* ink */
+  --syahi-soft:#5a5470;
+  --line: rgba(255,255,255,0.10);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--raat);
+  color: var(--kaagaz);
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  font-size: 12px;
+  color: var(--haldi);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rani);
+}
+
+/* ---------- NAV ---------- */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(10px);
+  background: rgba(21,18,42,0.72);
+  border-bottom: 1px solid var(--line);
+}
+nav .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+}
+.logo span.mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--haldi), var(--rani));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+.navlinks {
+  display: flex;
+  gap: 32px;
+  font-size: 14.5px;
+  color: #cfc9e0;
+}
+.navlinks a:hover {
+  color: var(--kaagaz);
+}
+.nav-cta {
+  background: var(--haldi);
+  color: var(--syahi);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.nav-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(255,165,62,.35);
+}
+@media(max-width:760px) {
+  .navlinks { display: none; }
+}
+
+/* ---------- HERO ---------- */
+.hero {
+  position: relative;
+  padding: 110px 0 90px;
+  text-align: center;
+  overflow: hidden;
+}
+.stringlights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .55;
+}
+.stringlights i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--haldi);
+  box-shadow: 0 0 8px 2px rgba(255,165,62,.7);
+  animation: twinkle 3.4s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: .25; transform: scale(.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.hero .eyebrow { margin-bottom: 22px; }
+.hero h1 {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  line-height: 1.05;
+  font-size: clamp(46px, 9vw, 104px);
+  background: linear-gradient(100deg, var(--haldi) 0%, var(--rani) 55%, var(--haldi-2) 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 7s ease-in-out infinite;
+  text-shadow: 0 0 60px rgba(228,50,124,.25);
+}
+@keyframes shimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.hero h2 {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-style: italic;
+  color: #cfc9e0;
+  font-size: clamp(16px, 2.6vw, 22px);
+  margin-top: 14px;
+  letter-spacing: .01em;
+}
+.hero p.sub {
+  max-width: 560px;
+  margin: 26px auto 0;
+  color: #a49ec2;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.cta-row {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-top: 38px;
+  flex-wrap: wrap;
+}
+.btn {
+  font-weight: 600;
+  font-size: 15px;
+  padding: 15px 26px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease;
+  font-family: 'Inter', sans-serif;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--haldi), var(--haldi-2));
+  color: var(--syahi);
+  box-shadow: 0 12px 30px rgba(255,122,61,.3);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgba(255,122,61,.45);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--kaagaz);
+  border: 1.5px solid var(--line);
+}
+.btn-ghost:hover {
+  border-color: var(--rani);
+  color: var(--rani);
+}
+
+/* ---------- SIGNATURE: WAVEFORM MIC ---------- */
+.mic-demo { margin: 64px auto 0; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.mic-ring {
+  position: relative; width: 150px; height: 150px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 40%, rgba(228,50,124,.25), transparent 70%);
+}
+.mic-btn {
+  width: 104px; height: 104px; border-radius: 50%; border: none; cursor: pointer;
+  background: linear-gradient(135deg, var(--haldi), var(--rani));
+  box-shadow: 0 0 0 0 rgba(228,50,124,.5), 0 14px 40px rgba(228,50,124,.35);
+  display: flex; align-items: center; justify-content: center; font-size: 38px;
+  transition: transform .25s ease, box-shadow .25s ease;
+  position: relative; z-index: 2;
+}
+.mic-btn:hover { transform: scale(1.06); }
+.mic-btn.active { animation: mic-pulse 1.6s ease-out infinite; }
+@keyframes mic-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(228,50,124,.55), 0 14px 40px rgba(228,50,124,.35); }
+  100% { box-shadow: 0 0 0 34px rgba(228,50,124,0), 0 14px 40px rgba(228,50,124,.35); }
+}
+.wave { display: flex; align-items: flex-end; gap: 5px; height: 52px; margin-top: 6px; }
+.wave i {
+  display: block; width: 5px; border-radius: 4px;
+  background: linear-gradient(180deg, var(--haldi), var(--rani));
+  height: 8px; transition: height .12s ease;
+}
+.mic-caption { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #9d96bd; letter-spacing: .02em; }
+
+/* ---------- STAT STRIP ---------- */
+.stats { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--raat-2); }
+.stats .wrap { display: flex; justify-content: space-between; padding: 34px 28px; flex-wrap: wrap; gap: 24px; }
+.stat { text-align: center; flex: 1; min-width: 140px; }
+.stat b { font-family: 'IBM Plex Mono', monospace; font-size: 28px; color: var(--haldi); display: block; }
+.stat span { font-size: 13px; color: #9d96bd; }
+
+/* ---------- HOW IT WORKS ---------- */
+.section { padding: 110px 0; }
+.section-head { text-align: center; max-width: 600px; margin: 0 auto 64px; }
+.section-head h3 {
+  font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: clamp(30px, 4vw, 42px);
+  color: var(--kaagaz); margin-top: 14px;
+}
+.section-head p { color: #a49ec2; margin-top: 14px; font-size: 15.5px; line-height: 1.6; }
+
+.signboards { display: flex; gap: 28px; justify-content: center; flex-wrap: wrap; }
+.signboard {
+  background: var(--kaagaz); color: var(--syahi); border-radius: 16px; padding: 32px 26px;
+  width: 280px; position: relative;
+  box-shadow: 0 20px 50px rgba(0,0,0,.35);
+  transition: transform .3s ease;
+}
+.signboard:nth-child(1) { transform: rotate(-2deg); }
+.signboard:nth-child(2) { transform: rotate(1.2deg); margin-top: 18px; }
+.signboard:nth-child(3) { transform: rotate(-1deg); }
+.signboard:hover { transform: rotate(0deg) translateY(-6px); }
+.signboard .num {
+  font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--rani); font-weight: 500;
+}
+.signboard h4 { font-family: 'Baloo 2', sans-serif; font-size: 22px; margin: 10px 0 8px; }
+.signboard p { font-size: 14px; color: var(--syahi-soft); line-height: 1.55; }
+
+/* ---------- LANGUAGE CHIPS ---------- */
+.langs { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+.chip {
+  font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 9px 16px; border-radius: 999px;
+  border: 1px solid var(--line); color: #cfc9e0;
+}
+.chip.live { border-color: var(--patta); color: var(--patta); background: rgba(78,154,85,.08); }
+
+/* ---------- FEATURES ---------- */
+.features { background: var(--raat-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+@media(max-width:800px) { .grid { grid-template-columns: 1fr 1fr; } }
+@media(max-width:560px) { .grid { grid-template-columns: 1fr; } }
+.feature {
+  background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: 16px; padding: 26px;
+  transition: border-color .25s ease, transform .25s ease;
+}
+.feature:hover { border-color: var(--haldi); transform: translateY(-4px); }
+.feature .ico {
+  width: 40px; height: 40px; border-radius: 10px; margin-bottom: 16px;
+  display: flex; align-items: center; justify-content: center; font-size: 19px;
+  background: linear-gradient(135deg, rgba(255,165,62,.18), rgba(228,50,124,.18));
+}
+.feature h5 { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 16.5px; margin-bottom: 8px; }
+.feature p { font-size: 14px; color: #a49ec2; line-height: 1.6; }
+
+/* ---------- PREVIEW ---------- */
+.preview .wrap { display: flex; gap: 56px; align-items: center; flex-wrap: wrap; }
+.preview-copy { flex: 1; min-width: 280px; }
+.preview-copy p { color: #a49ec2; font-size: 15.5px; line-height: 1.7; margin-top: 16px; }
+.phone {
+  flex: 1; min-width: 280px; max-width: 340px; margin: 0 auto;
+  background: var(--kaagaz); color: var(--syahi); border-radius: 26px; padding: 22px;
+  box-shadow: 0 30px 70px rgba(0,0,0,.45);
+}
+.phone .bubble { background: #dcf8c6; border-radius: 14px; padding: 16px; margin-bottom: 12px; font-size: 13.5px; line-height: 1.6; }
+.phone .bubble.en { background: #eef1f8; }
+.phone .meta { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--syahi-soft); margin-top: 6px; text-align: right; }
+
+/* ---------- PRICING ---------- */
+.price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+@media(max-width:800px) { .price-grid { grid-template-columns: 1fr; } }
+.plan {
+  border: 1px solid var(--line); border-radius: 18px; padding: 34px 28px; background: rgba(255,255,255,.02);
+}
+.plan.featured { border-color: var(--rani); background: linear-gradient(180deg, rgba(228,50,124,.08), transparent); position: relative; }
+.plan.featured::before {
+  content: "MOST CHOSEN"; position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+  background: var(--rani); color: var(--kaagaz); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px;
+  padding: 5px 12px; border-radius: 999px; letter-spacing: .08em;
+}
+.plan h6 { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 15px; color: #cfc9e0; }
+.plan .price { font-family: 'IBM Plex Mono', monospace; font-size: 38px; color: var(--kaagaz); margin: 14px 0 4px; }
+.plan .price span { font-size: 13px; color: #9d96bd; }
+.plan ul { list-style: none; margin: 22px 0 28px; padding: 0; }
+.plan li { font-size: 13.5px; color: #a49ec2; padding: 7px 0; border-top: 1px solid var(--line); }
+.plan li:first-child { border-top: none; }
+.plan .btn { width: 100%; }
+
+/* ---------- QUOTE ---------- */
+.quote-wrap { text-align: center; max-width: 680px; margin: 0 auto; }
+.quote-wrap p {
+  font-family: 'Baloo 2', sans-serif; font-weight: 600; font-size: clamp(22px, 3.2vw, 30px); line-height: 1.5; color: var(--kaagaz);
+}
+.quote-wrap .attrib { margin-top: 22px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--haldi); }
+.quote-wrap .note { margin-top: 8px; font-size: 12px; color: #6f6a89; }
+
+/* ---------- CTA BANNER ---------- */
+.cta-banner {
+  background: linear-gradient(120deg, var(--haldi), var(--rani));
+  border-radius: 24px; padding: 64px 40px; text-align: center; margin: 0 28px;
+}
+.cta-banner h3 { font-family: 'Baloo 2', sans-serif; font-size: clamp(28px, 4vw, 40px); color: var(--syahi); font-weight: 800; }
+.cta-banner p { color: rgba(33,28,51,.75); margin-top: 12px; font-size: 15px; }
+.cta-banner .btn-primary { background: var(--syahi); color: var(--kaagaz); margin-top: 26px; box-shadow: none; }
+
+/* ---------- FOOTER ---------- */
+footer { padding: 60px 0 32px; border-top: 1px solid var(--line); margin-top: 60px; }
+footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 24px; }
+footer .cols { display: flex; gap: 56px; flex-wrap: wrap; }
+footer h6 { font-size: 12.5px; color: #6f6a89; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 14px; }
+footer a { display: block; font-size: 14px; color: #cfc9e0; margin-bottom: 10px; }
+footer a:hover { color: var(--haldi); }
+.bottom-line {
+  max-width: 1120px; margin: 40px auto 0; padding: 24px 28px 0; border-top: 1px solid var(--line);
+  display: flex; justify-content: space-between; color: #6f6a89; font-size: 12.5px; flex-wrap: wrap; gap: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* Premium Text Pages (Legal & Company) */
+.premium-text-layout {
+  max-width: 65ch; 
+  margin: 40px auto;
+  padding: 0 20px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 1.125rem; 
+  line-height: 1.6;
+  color: #cfc9e0;
+}
+.premium-text-layout h1, .premium-text-layout h2, .premium-text-layout h3 {
+  line-height: 1.2;
+  color: white;
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+}
+.premium-text-layout p {
+  margin-bottom: 1rem;
+}
+.premium-text-layout ul, .premium-text-layout ol {
+  margin-bottom: 1rem;
+  padding-left: 2rem;
+}
+.premium-text-layout li {
+  margin-bottom: 0.5rem;
+}
+.premium-text-layout details {
+  border-bottom: 1px solid var(--line);
+  padding: 1rem 0;
+}
+.premium-text-layout summary {
+  font-weight: 600;
+  cursor: pointer;
+  color: white;
+  font-size: 1.2rem;
+}
+.premium-text-layout .tldr-box {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+}
+
+/* Center the Authenticator Login Screen */
+[data-amplify-authenticator] {
+  margin: 10vh auto;
+  max-width: 450px;
 }
