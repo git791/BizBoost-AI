@@ -157,7 +157,9 @@ function DashboardContent({ user, signOut }) {
       const params = new URLSearchParams(window.location.search);
       const code = params.get('code');
       const state = params.get('state');
-      if (code && state === 'ig_connect') {
+      const expectedState = sessionStorage.getItem('ig_oauth_state');
+      if (code && state && expectedState && state === expectedState) {
+        sessionStorage.removeItem('ig_oauth_state');
         (async () => {
           try {
             const token = await getIdToken();
@@ -227,6 +229,8 @@ function DashboardContent({ user, signOut }) {
       setPrice(data.price || '');
       setHindi(data.hindi || '');
       setEnglish(data.english || '');
+      setPhotoImg(null);
+      setAdBlob(null);
       setMicCaption('✅ विज्ञापन तैयार है! / Ad ready!');
       setStep(2);
       loadHistory();
@@ -407,9 +411,14 @@ function DashboardContent({ user, signOut }) {
       alert('Instagram App ID is not configured yet.');
       return;
     }
+    const state =
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : Math.random().toString(36).slice(2) + Date.now().toString(36);
+    sessionStorage.setItem('ig_oauth_state', state);
     const redirectUri = encodeURIComponent(`${window.location.origin}/dashboard`);
     const scope = encodeURIComponent('instagram_business_basic,instagram_business_content_publish');
-    window.location.href = `https://www.instagram.com/oauth/authorize?enable_fb_login=0&force_authentication=1&client_id=${IG_APP_ID}&redirect_uri=${redirectUri}&response_type=code&scope=${scope}&state=ig_connect`;
+    window.location.href = `https://www.instagram.com/oauth/authorize?enable_fb_login=0&force_authentication=1&client_id=${IG_APP_ID}&redirect_uri=${redirectUri}&response_type=code&scope=${scope}&state=${encodeURIComponent(state)}`;
   };
 
   const publishToInstagram = async () => {
@@ -464,6 +473,8 @@ function DashboardContent({ user, signOut }) {
     setPrice(item.price || '');
     setHindi(item.hindi || '');
     setEnglish(item.english || '');
+    setPhotoImg(null);
+    setAdBlob(null);
     setShowHistory(false);
     setStep(2);
   };
@@ -688,7 +699,7 @@ function DashboardContent({ user, signOut }) {
                   <button onClick={() => setStep(2)} style={{ background: 'transparent', color: '#a78bfa', border: 'none', cursor: 'pointer' }}>
                     ← एडिट करें / Edit
                   </button>
-                  <button onClick={() => { setStep(1); setSpokenText(''); setPhotoImg(null); }} style={{ background: 'transparent', color: '#10b981', border: 'none', cursor: 'pointer', fontWeight: 600 }}>
+                  <button onClick={() => { setStep(1); setSpokenText(''); setPhotoImg(null); setAdBlob(null); }} style={{ background: 'transparent', color: '#10b981', border: 'none', cursor: 'pointer', fontWeight: 600 }}>
                     + नया विज्ञापन बनाएं / New Ad
                   </button>
                 </div>

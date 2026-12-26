@@ -33,7 +33,7 @@ export default function Terms() {
 
         <details>
             <summary>2. User Accounts and Access</summary>
-            <p>To use BizBoost AI, you must register using a valid Indian mobile number and OTP authentication. You are responsible for all activities occurring under your account.</p>
+            <p>To use BizBoost AI, you must sign in using Google Sign-In or an email account (authenticated via Amazon Cognito). You are responsible for all activities occurring under your account.</p>
         </details>
 
         <details>
@@ -63,8 +63,8 @@ export default function Terms() {
         </details>
 
         <details>
-            <summary>6. Subscriptions and Payments</summary>
-            <p>BizBoost AI offers Free, Pro, and Premium tiers. Paid tiers are billed via UPI or applicable payment gateways and are inclusive of GST. Refunds are subject to our cancellation policy.</p>
+            <summary>6. Pilot Access &amp; Pricing</summary>
+            <p>BizBoost AI Version 1 is currently offered free of charge during our shop validation pilot. No paid subscriptions or automated billing are active in this version.</p>
         </details>
       </main>
     </>

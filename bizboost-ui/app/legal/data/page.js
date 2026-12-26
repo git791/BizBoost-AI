@@ -29,8 +29,8 @@ export default function DataPolicy() {
         <details>
             <summary>1. Data Security Architecture</summary>
             <ul>
-                <li><strong>Multi-Tenant Isolation:</strong> All user data (post history, analytics) is strictly scoped to your unique ID. One merchant cannot access another merchant's catalog data.</li>
-                <li><strong>Encryption:</strong> All data in transit is encrypted using TLS. Sensitive credentials (like your WhatsApp Business API tokens) are encrypted at rest using industry-standard key management systems.</li>
+                <li><strong>Multi-Tenant Isolation:</strong> All user data (post history) is strictly scoped to your unique Cognito user ID. One merchant cannot access another merchant&apos;s catalog data.</li>
+                <li><strong>Encryption:</strong> All data in transit is encrypted using TLS. Sensitive credentials (like Instagram OAuth tokens, if connected) are stored server-side and never exposed to the browser.</li>
                 <li><strong>Authentication:</strong> All backend operations require a valid, authenticated session token.</li>
             </ul>
         </details>
@@ -39,7 +39,7 @@ export default function DataPolicy() {
             <summary>2. Data Retention Limits</summary>
             <p>We retain data only as long as necessary to provide the Services and comply with legal obligations:</p>
             <ul>
-                <li><strong>Voice Recordings:</strong> Raw voice recordings are processed in real-time. We temporarily retain audio files for a maximum of <strong>7 days</strong> strictly for troubleshooting transcription failures, after which they are permanently deleted.</li>
+                <li><strong>Uploaded Audio &amp; Ad Images:</strong> Temporary audio clips and ad JPEGs uploaded to Amazon S3 are automatically deleted after <strong>7 days</strong> via an S3 lifecycle expiration rule.</li>
                 <li><strong>Generated Post History:</strong> Your text inputs and generated catalog posts are saved in your account history to allow you to reuse them. If you delete a post, it is immediately removed from active databases.</li>
                 <li><strong>Account Deletion:</strong> If you delete your account, all associated post history, personal data, and profile information will be purged from our active systems within <strong>30 days</strong>.</li>
                 <li><strong>Dispute & Compliance Retention:</strong> Under specific legal obligations (e.g., fraud investigations, GST requirements), certain transaction records and copies of generated text may be retained in a secure, isolated archive for up to <strong>7 years</strong>.</li>

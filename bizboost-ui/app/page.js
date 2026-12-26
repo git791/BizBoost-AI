@@ -131,7 +131,7 @@ export default function Home() {
             <div className="signboard">
               <div className="num">03 / SHARE</div>
               <h4>Send it on WhatsApp</h4>
-              <p>Copy in one tap, or let BizBoost post straight to your WhatsApp Business catalog and status.</p>
+              <p>Review your 1080x1080 ad image and captions, then share directly via your phone&apos;s WhatsApp share sheet or copy the text.</p>
             </div>
           </div>
         </div>
@@ -164,8 +164,8 @@ export default function Home() {
             <div className="feature"><div className="ico">🌐</div><h5>Bilingual by default</h5><p>Every post ships in Hindi and English, ready for any customer.</p></div>
             <div className="feature"><div className="ico">💬</div><h5>WhatsApp-ready formatting</h5><p>Emojis, line breaks and structure tuned for how people actually read on WhatsApp.</p></div>
             <div className="feature"><div className="ico">💾</div><h5>Your posts, saved</h5><p>Every catalog post is stored so you can reuse, edit, or resend it later.</p></div>
-            <div className="feature"><div className="ico">📊</div><h5>See what's working</h5><p>Track which posts get copied and sent the most (Pro).</p></div>
-            <div className="feature"><div className="ico">🎉</div><h5>Festival-ready content</h5><p>Auto-suggested posts timed for Diwali, Eid, Holi and other big selling days.</p></div>
+            <div className="feature"><div className="ico">📸</div><h5>1080x1080 Photo Ads</h5><p>Add a product photo and render a clean square ad image right on your phone.</p></div>
+            <div className="feature"><div className="ico">✅</div><h5>You approve every ad</h5><p>Edit product name, price, and captions before anything is shared or posted.</p></div>
           </div>
         </div>
       </section>
@@ -188,41 +188,20 @@ export default function Home() {
       <section className="section" id="pricing">
         <div className="wrap">
           <div className="section-head">
-            <div className="eyebrow">Pricing</div>
-            <h3>Priced like a chai, not a subscription trap</h3>
+            <div className="eyebrow">Version 1 Pilot</div>
+            <h3>Free to test with real shops</h3>
           </div>
-          <div className="price-grid">
-            <div className="plan">
-              <h6>FREE</h6>
-              <div className="price">₹0</div>
-              <ul>
-                <li>5 catalog posts / month</li>
-                <li>Hindi voice input</li>
-                <li>Copy to WhatsApp</li>
-              </ul>
-              <button className="btn btn-ghost">Get started</button>
-            </div>
+          <div className="price-grid" style={{ gridTemplateColumns: 'minmax(260px, 460px)', justifyContent: 'center' }}>
             <div className="plan featured">
-              <h6>PRO</h6>
-              <div className="price">₹249 <span>/ month</span></div>
+              <h6>V1 SHOP PILOT</h6>
+              <div className="price">₹0 <span>/ during pilot</span></div>
               <ul>
-                <li>Unlimited catalog posts</li>
-                <li>All supported languages</li>
-                <li>Direct send to WhatsApp</li>
-                <li>Post history & reuse</li>
+                <li>Hindi voice input + product photo ad</li>
+                <li>Bilingual Hindi &amp; English captions</li>
+                <li>Share via phone WhatsApp share sheet</li>
+                <li>Saved post history for reposting</li>
               </ul>
-              <button className="btn btn-primary">Go Pro</button>
-            </div>
-            <div className="plan">
-              <h6>PREMIUM</h6>
-              <div className="price">₹599 <span>/ month</span></div>
-              <ul>
-                <li>Everything in Pro</li>
-                <li>Festival auto-scheduler</li>
-                <li>Photo enhancer</li>
-                <li>Basic analytics</li>
-              </ul>
-              <button className="btn btn-ghost">Go Premium</button>
+              <Link href="/dashboard" className="btn btn-primary" style={{ display: 'inline-block', textAlign: 'center' }}>Start free</Link>
             </div>
           </div>
         </div>
