@@ -13,7 +13,7 @@ const loginWithConfig = {
 if (cognitoDomain) {
   loginWithConfig.oauth = {
     domain: cognitoDomain,
-    scopes: ['email', 'openid', 'profile'],
+    scopes: ['email', 'openid', 'profile', 'aws.cognito.signin.user.admin'],
     redirectSignIn: [`${appUrl}/dashboard`],
     redirectSignOut: [appUrl],
     responseType: 'code',

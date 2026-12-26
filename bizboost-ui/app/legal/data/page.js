@@ -41,8 +41,7 @@ export default function DataPolicy() {
             <ul>
                 <li><strong>Uploaded Audio &amp; Ad Images:</strong> Temporary audio clips and ad JPEGs uploaded to Amazon S3 are automatically deleted after <strong>7 days</strong> via an S3 lifecycle expiration rule.</li>
                 <li><strong>Generated Post History:</strong> Your text inputs and generated catalog posts are saved in your account history to allow you to reuse them. If you delete a post, it is immediately removed from active databases.</li>
-                <li><strong>Account Deletion:</strong> If you delete your account, all associated post history, personal data, and profile information will be purged from our active systems within <strong>30 days</strong>.</li>
-                <li><strong>Dispute & Compliance Retention:</strong> Under specific legal obligations (e.g., fraud investigations, GST requirements), certain transaction records and copies of generated text may be retained in a secure, isolated archive for up to <strong>7 years</strong>.</li>
+                <li><strong>Account Deletion:</strong> If you delete your account, all associated post history, personal data, and profile information are permanently deleted from our active systems.</li>
             </ul>
         </details>
 

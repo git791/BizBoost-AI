@@ -48,7 +48,7 @@ export default function Terms() {
             <summary>4. Content Liability & False Claims</summary>
             <ul>
                 <li><strong>Your Responsibility:</strong> You are solely responsible for the content you generate, approve, and share. BizBoost AI strictly prohibits using the Services to fabricate product claims, health certifications, unauthorized guarantees, or any deceptive marketing.</li>
-                <li><strong>Dispute Resolution:</strong> In the event of a customer dispute over pricing, product features, or claims made in a post generated through BizBoost AI, you (the seller) bear all legal and financial liability. BizBoost AI retains exact copies of your voice inputs, generated outputs, and timestamps for dispute resolution and compliance purposes.</li>
+                <li><strong>Dispute Resolution:</strong> In the event of a customer dispute over pricing, product features, or claims made in a post generated through BizBoost AI, you (the seller) bear all legal and financial liability.</li>
             </ul>
         </details>
 
