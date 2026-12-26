@@ -58,6 +58,10 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
         return handle_generate(event, user_id)
     if path == "/posts" and method == "GET":
         return handle_list_posts(user_id)
+    if path == "/posts/delete" and method == "POST":
+        return handle_delete_post(event, user_id)
+    if path == "/account/delete" and method == "POST":
+        return handle_delete_account(user_id)
     if path == "/upload-url" and method == "POST":
         return handle_upload_url(event, user_id)
     if path == "/transcribe-start" and method == "POST":
@@ -160,6 +164,44 @@ def handle_list_posts(user_id: str) -> dict[str, Any]:
     except Exception as e:
         print("list posts failed:", e)
         return reply(500, {"error": "Could not load post history."})
+
+
+def handle_delete_post(event: dict[str, Any], user_id: str) -> dict[str, Any]:
+    try:
+        body = json.loads(event.get("body") or "{}")
+        post_id = str(body.get("post_id", "")).strip()
+    except (ValueError, AttributeError):
+        return reply(400, {"error": "Invalid request"})
+
+    if not post_id:
+        return reply(400, {"error": "post_id required"})
+
+    try:
+        posts_table.delete_item(Key={"user_id": user_id, "post_id": post_id})
+        return reply(200, {"deleted": True, "post_id": post_id})
+    except Exception as e:
+        print("delete post failed:", e)
+        return reply(500, {"error": "Could not delete post."})
+
+
+def handle_delete_account(user_id: str) -> dict[str, Any]:
+    try:
+        res = posts_table.query(KeyConditionExpression=Key("user_id").eq(user_id))
+        for item in res.get("Items", []):
+            posts_table.delete_item(Key={"user_id": user_id, "post_id": item["post_id"]})
+
+        users_table.delete_item(Key={"user_id": user_id})
+
+        if AUDIO_BUCKET:
+            listed = s3.list_objects_v2(Bucket=AUDIO_BUCKET, Prefix=f"{user_id}/")
+            objects = [{"Key": obj["Key"]} for obj in listed.get("Contents", [])]
+            if objects:
+                s3.delete_objects(Bucket=AUDIO_BUCKET, Delete={"Objects": objects})
+
+        return reply(200, {"deleted": True})
+    except Exception as e:
+        print("delete account failed:", e)
+        return reply(500, {"error": "Could not delete account data."})
 
 
 def handle_upload_url(event: dict[str, Any], user_id: str) -> dict[str, Any]:

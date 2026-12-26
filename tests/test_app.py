@@ -217,3 +217,23 @@ def test_cors_preflight_and_moderation_error_and_transcribe_ownership(setup_aws,
     assert res_ts["statusCode"] == 403
     res_tst = setup_aws.handler(_auth_event("/transcribe-status", body={"job_name": "bizboost-seller-2-123"}, sub="seller-1"), None)
     assert res_tst["statusCode"] == 403
+
+
+def test_delete_post_and_account(setup_aws):
+    setup_aws.posts_table.put_item(Item={"user_id": "seller-1", "post_id": "p1", "name": "Tea"})
+    setup_aws.posts_table.put_item(Item={"user_id": "seller-1", "post_id": "p2", "name": "Coffee"})
+    setup_aws.users_table.put_item(Item={"user_id": "seller-1", "instagram_username": "shop1"})
+    setup_aws.s3.put_object(Bucket="test-bucket", Key="seller-1/ads/1.jpg", Body=b"img")
+
+    # Delete single post
+    res_dp = setup_aws.handler(_auth_event("/posts/delete", body={"post_id": "p1"}, sub="seller-1"), None)
+    assert res_dp["statusCode"] == 200
+    remaining = setup_aws.posts_table.query(KeyConditionExpression=boto3.dynamodb.conditions.Key("user_id").eq("seller-1"))["Items"]
+    assert len(remaining) == 1 and remaining[0]["post_id"] == "p2"
+
+    # Delete account purges remaining posts, user row, and S3 objects
+    res_da = setup_aws.handler(_auth_event("/account/delete", sub="seller-1"), None)
+    assert res_da["statusCode"] == 200
+    assert setup_aws.posts_table.query(KeyConditionExpression=boto3.dynamodb.conditions.Key("user_id").eq("seller-1"))["Items"] == []
+    assert "Item" not in setup_aws.users_table.get_item(Key={"user_id": "seller-1"})
+    assert "Contents" not in setup_aws.s3.list_objects_v2(Bucket="test-bucket", Prefix="seller-1/")

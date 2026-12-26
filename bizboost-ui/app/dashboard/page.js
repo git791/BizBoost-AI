@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Authenticator } from '@aws-amplify/ui-react';
-import { fetchAuthSession } from 'aws-amplify/auth';
+import { fetchAuthSession, deleteUser } from 'aws-amplify/auth';
 import '@aws-amplify/ui-react/styles.css';
 import '../amplify-config';
 import Link from 'next/link';
@@ -479,6 +479,44 @@ function DashboardContent({ user, signOut }) {
     setStep(2);
   };
 
+  const deletePostFromHistory = async (postId) => {
+    if (!confirm('इस विज्ञापन को हटाएं? / Delete this ad?')) return;
+    try {
+      const token = await getIdToken();
+      const res = await fetch(`${API_URL}/posts/delete`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ post_id: postId }),
+      });
+      if (res.ok) {
+        setHistory((prev) => prev.filter((p) => p.post_id !== postId));
+      } else {
+        alert('Could not delete post.');
+      }
+    } catch {
+      alert('Network error.');
+    }
+  };
+
+  const deleteMyAccount = async () => {
+    if (!confirm('क्या आप अपना अकाउंट और सभी विज्ञापन हमेशा के लिए हटाना चाहते हैं? / Permanently delete your account and all saved ads?')) return;
+    try {
+      const token = await getIdToken();
+      const res = await fetch(`${API_URL}/account/delete`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) {
+        alert('Could not delete account data.');
+        return;
+      }
+      await deleteUser();
+    } catch (err) {
+      console.error(err);
+      alert('Could not complete account deletion. Please sign in again and retry.');
+    }
+  };
+
   return (
     <div style={{ minHeight: '100vh', background: '#0e0a1a', color: '#f5f3ff', paddingBottom: '60px' }}>
       <header style={{ padding: '16px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
@@ -511,20 +549,36 @@ function DashboardContent({ user, signOut }) {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {history.map((item) => (
                   <div key={item.post_id} style={{ background: '#18122b', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', padding: '16px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', gap: '8px' }}>
                       <strong>{item.name || 'प्रोडक्ट'} {item.price ? `— ${item.price}` : ''}</strong>
-                      <button
-                        onClick={() => repostFromHistory(item)}
-                        style={{ background: '#7c3aed', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '8px', cursor: 'pointer' }}
-                      >
-                        फिर से शेयर करें / Repost
-                      </button>
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <button
+                          onClick={() => repostFromHistory(item)}
+                          style={{ background: '#7c3aed', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '8px', cursor: 'pointer' }}
+                        >
+                          फिर से शेयर करें / Repost
+                        </button>
+                        <button
+                          onClick={() => deletePostFromHistory(item.post_id)}
+                          style={{ background: 'transparent', color: '#f87171', border: '1px solid #ef4444', padding: '6px 10px', borderRadius: '8px', cursor: 'pointer' }}
+                        >
+                          हटाएं / Delete
+                        </button>
+                      </div>
                     </div>
                     <p style={{ margin: 0, fontSize: '0.92rem', color: '#ddd6fe', whiteSpace: 'pre-wrap' }}>{item.hindi}</p>
                   </div>
                 ))}
               </div>
             )}
+            <div style={{ marginTop: '32px', paddingTop: '20px', borderTop: '1px solid rgba(255,255,255,0.1)', textAlign: 'right' }}>
+              <button
+                onClick={deleteMyAccount}
+                style={{ background: 'transparent', color: '#f87171', border: '1px solid #ef4444', padding: '8px 14px', borderRadius: '8px', cursor: 'pointer', fontSize: '0.85rem' }}
+              >
+                अकाउंट और डेटा हटाएं / Delete Account &amp; Data
+              </button>
+            </div>
           </section>
         ) : (
           <>

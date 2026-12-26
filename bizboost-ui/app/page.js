@@ -1,14 +1,9 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect } from 'react';
 import Link from 'next/link';
 
 export default function Home() {
-  const [isListening, setIsListening] = useState(false);
-  const [micCaption, setMicCaption] = useState('tap the mic — try how it feels');
-  const [waveHeights, setWaveHeights] = useState(Array(22).fill(6));
-  const timerRef = useRef(null);
-
   useEffect(() => {
     // String lights
     const lightsContainer = document.getElementById('lights');
@@ -22,38 +17,6 @@ export default function Home() {
       }
     }
   }, []);
-
-  const handleMicClick = () => {
-    if (isListening) {
-      // Stop listening
-      clearInterval(timerRef.current);
-      setIsListening(false);
-      setWaveHeights(Array(22).fill(6));
-      setMicCaption('tap the mic — try how it feels');
-    } else {
-      // Start listening
-      setIsListening(true);
-      setMicCaption('🔴 listening — say "पनीर टिक्का, 200 रुपीस"');
-      
-      timerRef.current = setInterval(() => {
-        setWaveHeights(Array.from({ length: 22 }, () => 6 + Math.random() * 46));
-      }, 110);
-
-      // Simulate completion
-      setTimeout(() => {
-        setIsListening((prev) => {
-          if (prev) {
-            clearInterval(timerRef.current);
-            setWaveHeights(Array(22).fill(6));
-            setMicCaption('✅ got it — post generated in the app');
-            setTimeout(() => setMicCaption('tap the mic — try how it feels'), 2600);
-            return false;
-          }
-          return prev;
-        });
-      }, 3200);
-    }
-  };
 
   return (
     <>
@@ -78,25 +41,8 @@ export default function Home() {
           <h2>Speak it. Sell it.</h2>
           <p className="sub">Say your product out loud in Hindi. Get a ready-to-post, bilingual WhatsApp catalog card in seconds — no typing, no English, no designer.</p>
           <div className="cta-row">
-            <Link href="/dashboard" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center' }}>Start speaking — it's free</Link>
-            <a href="#demo" className="btn btn-ghost">See a 20-second demo</a>
-          </div>
-
-          <div className="mic-demo" id="demo">
-            <div className="mic-ring">
-              <button 
-                className={`mic-btn ${isListening ? 'active' : ''}`} 
-                onClick={handleMicClick}
-              >
-                🎤
-              </button>
-            </div>
-            <div className="wave">
-              {waveHeights.map((height, idx) => (
-                <i key={idx} style={{ height: `${height}px` }}></i>
-              ))}
-            </div>
-            <div className="mic-caption">{micCaption}</div>
+            <Link href="/dashboard" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center' }}>🎤 बोलकर विज्ञापन बनाएं / Start free</Link>
+            <a href="#how" className="btn btn-ghost">See how it works</a>
           </div>
         </div>
       </section>
@@ -104,8 +50,8 @@ export default function Home() {
       <div className="stats">
         <div className="wrap">
           <div className="stat"><b>60M+</b><span>small sellers in India</span></div>
-          <div className="stat"><b>&lt;15s</b><span>voice to catalog post</span></div>
-          <div className="stat"><b>5</b><span>Indian languages on the roadmap</span></div>
+          <div className="stat"><b>3 steps</b><span>speak, check, post</span></div>
+          <div className="stat"><b>1080×1080</b><span>ad image on your phone</span></div>
           <div className="stat"><b>100%</b><span>serverless, AWS-native</span></div>
         </div>
       </div>
@@ -180,7 +126,7 @@ export default function Home() {
           <div className="phone">
             <div className="bubble">🧵 <b>बनारसी सिल्क साड़ी</b><br/>शुद्ध बनारसी सिल्क, हाथ से बुनी हुई ✨<br/>कीमत: ₹2,499 केवल<br/>आज ही ऑर्डर करें! 📞 9876543210</div>
             <div className="bubble en">🧵 <b>Banarasi Silk Saree</b><br/>Pure handwoven Banarasi silk ✨<br/>Price: ₹2,499 only<br/>Order today! 📞 9876543210</div>
-            <div className="meta">generated in 12s · saved to catalog</div>
+            <div className="meta">illustrative example · preview &amp; edit before sharing</div>
           </div>
         </div>
       </section>
@@ -204,14 +150,6 @@ export default function Home() {
               <Link href="/dashboard" className="btn btn-primary" style={{ display: 'inline-block', textAlign: 'center' }}>Start free</Link>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="wrap quote-wrap">
-          <p>"मैं अंग्रेजी नहीं जानती, लेकिन अब मेरी दुकान की पोस्ट किसी बड़े ब्रांड जैसी दिखती है।"</p>
-          <div className="attrib">— illustrative example, saree shop owner, Lucknow</div>
-          <div className="note">Placeholder quote for design purposes — replace with a real customer testimonial before launch.</div>
         </div>
       </section>
 

@@ -188,17 +188,24 @@ Resources:
                 - dynamodb:PutItem
                 - dynamodb:GetItem
                 - dynamodb:Query
+                - dynamodb:DeleteItem
               Resource: !Sub "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/bizboost-posts-v2"
             - Effect: Allow
               Action:
                 - dynamodb:GetItem
                 - dynamodb:PutItem
                 - dynamodb:UpdateItem
+                - dynamodb:DeleteItem
               Resource: !Sub "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/bizboost-users"
+            - Effect: Allow
+              Action:
+                - s3:ListBucket
+              Resource: !GetAtt BizBoostMediaBucket.Arn
             - Effect: Allow
               Action:
                 - s3:PutObject
                 - s3:GetObject
+                - s3:DeleteObject
               Resource: !Sub "${BizBoostMediaBucket.Arn}/*"
             - Effect: Allow
               Action:
@@ -221,6 +228,16 @@ Resources:
           Properties:
             Path: /posts
             Method: get
+        DeletePost:
+          Type: Api
+          Properties:
+            Path: /posts/delete
+            Method: post
+        DeleteAccount:
+          Type: Api
+          Properties:
+            Path: /account/delete
+            Method: post
         GetPresignedUrl:
           Type: Api
           Properties:
