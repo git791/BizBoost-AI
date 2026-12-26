@@ -66,7 +66,7 @@ export default function Privacy() {
                 <li><strong>Access & Correction:</strong> Request a copy of your data or correct inaccuracies.</li>
                 <li><strong>Withdraw Consent:</strong> You can withdraw your consent for future voice processing at any time.</li>
                 <li><strong>Right to Erasure:</strong> Request the deletion of your account and associated data. Upon request, we will delete your data within 30 days, except where retention is legally required.</li>
-                <li><strong>Grievance Redressal:</strong> Contact the Context Coders team via our <a href="https://github.com/git791/BizBoost-AI/issues" target="_blank" rel="noopener noreferrer" style={{ color: '#a78bfa' }}>GitHub repository</a> for any data or privacy requests.</li>
+                <li><strong>Grievance Redressal:</strong> Email <a href="mailto:m.ayaan.a.ahmed@gmail.com" style={{ color: '#a78bfa' }}>m.ayaan.a.ahmed@gmail.com</a> for any data, privacy, or account-deletion requests.</li>
             </ul>
         </details>
       </main>

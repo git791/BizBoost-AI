@@ -22,14 +22,14 @@ export default function Contact() {
         <p>Whether you have a question about our plans, need technical support, or want to partner with us, our team at Context Coders is just a message away.</p>
         
         <div style={{ marginTop: '40px', marginBottom: '40px' }}>
-            <a href="https://github.com/git791/BizBoost-AI/issues" target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ display: 'inline-block', padding: '16px 32px', fontSize: '18px', textDecoration: 'none' }}>
-                💬 Open a Support Issue on GitHub
+            <a href="mailto:m.ayaan.a.ahmed@gmail.com?subject=BizBoost%20AI%20Support" className="btn btn-primary" style={{ display: 'inline-block', padding: '16px 32px', fontSize: '18px', textDecoration: 'none' }}>
+                ✉️ Email Support
             </a>
         </div>
 
         <h2>Support Channels</h2>
         <ul>
-          <li><strong>GitHub Issues:</strong> <a href="https://github.com/git791/BizBoost-AI/issues" target="_blank" rel="noopener noreferrer" style={{ color: '#a78bfa' }}>github.com/git791/BizBoost-AI/issues</a></li>
+          <li><strong>Email Support:</strong> <a href="mailto:m.ayaan.a.ahmed@gmail.com" style={{ color: '#a78bfa' }}>m.ayaan.a.ahmed@gmail.com</a></li>
         </ul>
 
         <h2>Office Location</h2>
