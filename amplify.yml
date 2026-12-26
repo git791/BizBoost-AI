@@ -10,7 +10,7 @@ frontend:
       commands:
         - npm run build
   artifacts:
-    baseDirectory: bizboost-ui/.next
+    baseDirectory: bizboost-ui/out
     files:
       - '**/*'
   cache:
